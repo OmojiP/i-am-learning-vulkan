@@ -1,4 +1,5 @@
 pub mod debug;
+pub mod frame;
 pub mod instance;
 pub mod logical_devices;
 pub mod physical_device;
