@@ -7,3 +7,4 @@ pub mod queue;
 pub mod queue_families;
 pub mod surface;
 pub mod swapchain;
+pub mod triangle;

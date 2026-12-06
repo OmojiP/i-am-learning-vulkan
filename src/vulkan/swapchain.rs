@@ -2,7 +2,7 @@ use ash::vk;
 
 use crate::vulkan::{
     instance::VkInstance, logical_devices::LogicalDevice, physical_device::PhysicalDevice,
-    queue_families::QueueFamilyIndices, surface, swapchain,
+    queue_families::QueueFamilyIndices, surface,
 };
 
 pub struct Swapchain {

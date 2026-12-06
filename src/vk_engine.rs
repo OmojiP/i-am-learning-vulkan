@@ -1,8 +1,8 @@
 use ash::vk::{self};
 use sdl2::event::{Event, WindowEvent};
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 
-use crate::vulkan::{self, debug::DebugMessenger, instance::VkInstance, surface, swapchain};
+use crate::vulkan::{self, debug::DebugMessenger, instance::VkInstance};
 
 #[derive(Debug)]
 pub enum VkEngineError {
@@ -29,6 +29,7 @@ pub struct VkEngine {
     pub stop_rendering: bool,
     pub window_extent: vk::Extent2D,
 
+    triangle: vulkan::triangle::Triangle,
     frame: vulkan::frame::Frame,
     swapchain: vulkan::swapchain::Swapchain,
 
@@ -132,6 +133,9 @@ impl VkEngine {
         )
         .map_err(VkEngineError::Render)?;
 
+        let triangle = vulkan::triangle::Triangle::new(&logical_device.handle, swapchain.format)
+            .map_err(VkEngineError::Render)?;
+
         Ok(VkEngine {
             frame_number: 0,
             stop_rendering: false,
@@ -141,6 +145,7 @@ impl VkEngine {
             video_subsystem: video_subsystem,
             window: window,
 
+            triangle: triangle,
             frame: frame,
             swapchain: swapchain,
             queue: queue,
@@ -166,11 +171,12 @@ impl VkEngine {
             std::thread::sleep(Duration::from_millis(100));
             return Ok(LoopResult::Continue);
         }
-        if self
+
+        let recreate = self
             .frame
-            .draw(&self.swapchain, &self.queue, None)
-            .map_err(VkEngineError::Render)?
-        {
+            .draw(&self.swapchain, &self.queue, Some(self.triangle.handle))
+            .map_err(VkEngineError::Render)?;
+        if recreate {
             eprintln!("Swapchain の再作成が必要です。今回は再作成せずに終了します。");
             return Ok(LoopResult::Break);
         }

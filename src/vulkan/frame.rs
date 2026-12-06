@@ -2,7 +2,7 @@ use crate::vulkan::{
     queue::Queue,
     swapchain::{Swapchain, color_range},
 };
-use ash::{ext::swapchain_colorspace, vk};
+use ash::vk;
 
 pub struct Frame {
     device: ash::Device,

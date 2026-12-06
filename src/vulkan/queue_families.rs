@@ -2,10 +2,7 @@ use std::collections::HashSet;
 
 use ash::vk;
 
-use crate::{
-    vk_engine::VkEngineError,
-    vulkan::{self, surface},
-};
+use crate::vulkan::surface;
 
 pub struct QueueFamilyIndices {
     pub graphics_family: Option<u32>,

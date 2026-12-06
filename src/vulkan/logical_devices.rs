@@ -2,7 +2,7 @@ use ash::vk;
 
 use crate::{
     vk_engine::VkEngineError,
-    vulkan::{self, queue},
+    vulkan::{self},
 };
 
 pub struct LogicalDevice {

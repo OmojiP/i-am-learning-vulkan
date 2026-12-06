@@ -2,7 +2,7 @@ use ash::vk;
 
 use crate::{
     vk_engine::VkEngineError,
-    vulkan::{self, surface},
+    vulkan::{self},
 };
 
 pub struct PhysicalDevice {
