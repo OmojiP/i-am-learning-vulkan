@@ -6,7 +6,7 @@ use crate::{
 };
 
 pub struct Queue {
-    pub grahpics_queue: vk::Queue,
+    pub graphics_queue: vk::Queue,
     pub present_queue: vk::Queue,
 }
 
@@ -36,7 +36,7 @@ impl Queue {
             unsafe { device.handle.get_device_queue(present_family_index, 0) };
 
         Ok(Self {
-            grahpics_queue: graphics_queue_handle,
+            graphics_queue: graphics_queue_handle,
             present_queue: present_queue_handle,
         })
     }

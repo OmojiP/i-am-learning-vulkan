@@ -2,7 +2,7 @@ use ash::vk::{self};
 use sdl2::event::{Event, WindowEvent};
 use std::time::Duration;
 
-use crate::vulkan::{self, debug::DebugMessenger, instance::VkInstance, surface};
+use crate::vulkan::{self, debug::DebugMessenger, instance::VkInstance, surface, swapchain};
 
 #[derive(Debug)]
 pub enum VkEngineError {
@@ -14,6 +14,8 @@ pub enum VkEngineError {
     VulkanEntry(ash::LoadingError),
     VulkanInstance(ash::vk::Result),
     ValidationLayerNotFound(),
+    Swapchain(vk::Result),
+    Render(vk::Result),
 }
 
 pub struct VkEngine {
@@ -21,15 +23,11 @@ pub struct VkEngine {
     pub stop_rendering: bool,
     pub window_extent: vk::Extent2D,
 
-    sdl_context: sdl2::Sdl,
-    video_subsystem: sdl2::VideoSubsystem,
-    pub window: sdl2::video::Window,
-
     queue: vulkan::queue::Queue,
-
-    logical_device: vulkan::logical_devices::LogicalDevice,
     queue_families: vulkan::queue_families::QueueFamilyIndices,
     physical_device: vulkan::physical_device::PhysicalDevice,
+
+    logical_device: vulkan::logical_devices::LogicalDevice,
 
     surface: vulkan::surface::Surface,
 
@@ -41,6 +39,10 @@ pub struct VkEngine {
     debug_messenger: Option<DebugMessenger>,
     instance: VkInstance,
     entry: ash::Entry,
+
+    pub window: sdl2::video::Window,
+    video_subsystem: sdl2::VideoSubsystem,
+    sdl_context: sdl2::Sdl,
 }
 
 impl VkEngine {
@@ -92,6 +94,33 @@ impl VkEngine {
         )?;
 
         let queue = vulkan::queue::Queue::new(&logical_device, &queue_families)?;
+
+        let swapchain = vulkan::swapchain::Swapchain::new(
+            &instance,
+            &logical_device,
+            &physical_device,
+            &surface,
+            &queue_families,
+            &window,
+        )
+        .map_err(VkEngineError::Swapchain)?;
+
+        eprintln!(
+            "swapchain: {:?}, {}x{}, {} images",
+            swapchain.format,
+            swapchain.extent.width,
+            swapchain.extent.height,
+            swapchain.images.len()
+        );
+
+        // let graphics_familiy = queue_families.graphics_family.ok_or(
+        //     VkEngineError::Render(vk::Result::ERROR_INITIALIZATION_FAILED)
+        // )?;
+        // let frame = vulkan::frame::Frame::new(
+        //     &logical_device,
+        //     graphics_familiy,
+        //     &swapchain,
+        // ).map_err(VkEngineError::Render)?;
 
         Ok(VkEngine {
             frame_number: 0,

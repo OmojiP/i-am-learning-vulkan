@@ -36,10 +36,20 @@ impl LogicalDevice {
         }
 
         let device_features = vk::PhysicalDeviceFeatures::default();
+        let extension_names: Vec<*const i8> = vulkan::physical_device::REQUIRED_DEVICE_EXTENSIONS
+            .iter()
+            .map(|ext| ext.as_ptr())
+            .collect();
 
+        // Vulkan 1.3の機能を有効化するための構造体を作成
+        let mut enabled13_features = vk::PhysicalDeviceVulkan13Features::default()
+            .dynamic_rendering(true)
+            .synchronization2(true);
         let device_create_info = vk::DeviceCreateInfo::default()
             .queue_create_infos(&queue_create_infos)
-            .enabled_features(&device_features);
+            .enabled_features(&device_features)
+            .enabled_extension_names(&extension_names)
+            .push_next(&mut enabled13_features);
 
         unsafe {
             let logical_device = instance

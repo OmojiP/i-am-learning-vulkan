@@ -1,3 +1,5 @@
+use std::ffi::CString;
+
 use crate::{vk_engine::VkEngineError, vulkan::debug};
 
 pub const ENABLE_VALIDATION_LAYERS: bool = cfg!(debug_assertions);
@@ -31,8 +33,9 @@ impl VkInstance {
         }
 
         // 拡張機能リストを設定
-        let extension_names_i8: Vec<*const i8> = Self::get_required_extensions(window)?;
-        create_info = create_info.enabled_extension_names(&extension_names_i8);
+        let extension_names = Self::get_required_extensions(window)?;
+        let extention_ptrs: Vec<_> = extension_names.iter().map(|ext| ext.as_ptr()).collect();
+        create_info = create_info.enabled_extension_names(&extention_ptrs);
 
         let mut debug_create_info = debug::DebugMessenger::create_info();
         if ENABLE_VALIDATION_LAYERS {
@@ -67,24 +70,21 @@ impl VkInstance {
     /// 拡張機能リストを取得
     fn get_required_extensions(
         window: &sdl2::video::Window,
-    ) -> Result<Vec<*const i8>, VkEngineError> {
+    ) -> Result<Vec<CString>, VkEngineError> {
         let mut extension_names = window
             .vulkan_instance_extensions()
+            .map_err(|err| VkEngineError::VulkanExtension(err.to_string()))?
+            .into_iter()
+            .map(CString::new)
+            .collect::<Result<Vec<_>, _>>()
             .map_err(|err| VkEngineError::VulkanExtension(err.to_string()))?;
+
         if ENABLE_VALIDATION_LAYERS {
             // デバッグメッセンジャー拡張機能を追加
-            extension_names.push(
-                ash::vk::EXT_DEBUG_UTILS_NAME
-                    .to_str()
-                    .map_err(|err| VkEngineError::VulkanExtension(err.to_string()))?,
-            );
+            extension_names.push(ash::vk::EXT_DEBUG_UTILS_NAME.to_owned());
         }
-        let extension_names_i8: Vec<*const i8> = extension_names
-            .iter()
-            .map(|name| name.as_ptr() as *const i8)
-            .collect();
 
-        Ok(extension_names_i8)
+        Ok(extension_names)
     }
 }
 
